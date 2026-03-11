@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Stick Note ID | Function</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Variable:opsz,wght@8..144,300..700&display=swap"
+    rel="stylesheet">
+  <link rel="icon" href="logo.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+      background: #fff;
+      color: #111;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: #fff;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* ヘッダー */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 24px 40px;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-text {
+      font-family: "Source Code Variable", monospace;
+      font-size: 18px;
+      letter-spacing: 0.14em;
+      color: #111;
+      text-decoration: none;
+    }
+
+    #menuBtn {
+      background: none;
+      border: none;
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+    }
+
+    #sideMenu {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 280px;
+      height: 100vh;
+      padding: 120px 40px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      transform: translateX(100%);
+      transition: 0.8s cubic-bezier(.2, .8, .2, 1);
+      z-index: 90;
+    }
+
+    #sideMenu.open {
+      transform: translateX(0);
+    }
+
+    #sideMenu a {
+      text-decoration: none;
+      color: #111;
+      font-size: 17px;
+      letter-spacing: 0.12em;
+    }
+
+    /* ヒーロー */
+    .hero {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-left: 10vw;
+    }
+
+    .hero h1 {
+      font-size: 64px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    /* セクション */
+    section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10%;
+    }
+
+    .block {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .block h2 {
+      font-size: 38px;
+      margin-bottom: 40px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    .block p {
+      font-size: 16px;
+      line-height: 2.8;
+      letter-spacing: 0.05em;
+      color: #222;
+    }
+
+    /* アニメーション */
+    .anim {
+      opacity: 0;
+      transform: translateX(-100px);
+      transition: 1.2s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .anim.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* ================= 右ウェーブ ================= */
+    .wave-container {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 28vw;
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .wave-container svg {
+      width: 100%;
+      height: 230vh;
+    }
+
+    #wavePath {
+      transition: transform .1s linear;
+    }
+
+    /* スマホ */
+    @media(max-width:768px) {
+      .hero h1 {
+        font-size: 42px;
+      }
+
+      .block h2 {
+        font-size: 28px;
+      }
+
+      .block p {
+        font-size: 14px;
+        line-height: 2.6;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wave-container">
+    <svg viewBox="0 0 200 2300" preserveAspectRatio="none">
+      <path id="wavePath" d="M100 0 
+         C190 120 20 260 110 380
+         C170 480 60 620 120 740
+         C200 860 10 1000 100 1120
+         C160 1240 40 1380 130 1500
+         C210 1640 30 1780 100 1920
+         C150 2040 70 2180 100 2300
+         L200 2300 L200 0 Z" fill="#e8eef5" />
+    </svg>
+  </div>
+  <header>
+    <div class="header">
+      <a href="index.html" class="logo-text">Stick Note ID</a>
+      <button id="menuBtn">Menu</button>
+    </div>
+  </header>
+
+  <nav id="sideMenu">
+    <a href="index.html">・Products</a>
+    <a href="well-being.html">・Well-being</a>
+    <a href="function.html">・Function</a>
+    <a href="marketing.html">・Marketing</a>
+    <a href="sales.html">・Sales</a>
+  </nav>
+
+  <div class="hero">
+    <h1>Function</h1>
+  </div>
+
+  <section>
+    <div class="block">
+      <h2 class="anim">資料への直接活用</h2>
+      <p class="anim">
+        書いた付箋をそのまま資料に貼り付けることで、<br>
+        アイデアを整理しながら内容を構成できます。<br><br>
+        メモをそのまま活用できるため、<br>
+        情報をまとめ直す手間を減らします。
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="block">
+      <h2 class="anim">情報の共有</h2>
+      <p class="anim">
+        付箋を簡単に剥がして、<br>
+        そのまま相手に渡すことができます。<br><br>
+        必要な情報だけを素早く共有でき、<br>
+        コミュニケーションをスムーズにします。
+      </p>
+    </div>
+  </section>
+
+
+
+  <script>
+    /* 🌊 波スクロール */
+    const wave = document.getElementById("wavePath");
+
+    window.addEventListener("scroll", () => {
+      const scroll = window.scrollY;
+      const maxScroll = document.body.scrollHeight - window.innerHeight;
+      let ratio = scroll / maxScroll;
+      let move = ratio * 900;
+      wave.style.transform = `translateY(-${move}px)`;
+    });
+    const targets = document.querySelectorAll(".anim");
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("show");
+        }
+      });
+    }, { threshold: 0.25 });
+
+    targets.forEach(t => observer.observe(t));
+
+    const menuBtn = document.getElementById("menuBtn");
+    const sideMenu = document.getElementById("sideMenu");
+
+    menuBtn.addEventListener("click", () => {
+      sideMenu.classList.toggle("open");
+    });
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Stick Note ID | Products</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Variable:opsz,wght@8..144,300..700&display=swap"
+    rel="stylesheet">
+  <link rel="icon" href="logo.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+      background: #fff;
+      color: #111;
+    }
+
+    /* 🔒 ロゴ中はスクロール禁止 */
+    body.lock {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* 背景グリッド */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #fff;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    body.lock::before {
+      background: #fff;
+      background-image: none;
+    }
+
+    /* ================= 右ウェーブ ================= */
+    .wave-container {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 28vw;
+      height: 100vh;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .wave-container svg {
+      width: 100%;
+      height: 230vh;
+    }
+
+    #wavePath {
+      transition: transform .1s linear;
+    }
+
+    /* ================= ロゴ画面 ================= */
+    .logo-screen {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      transition: opacity 1.2s ease;
+    }
+
+    .logo-screen.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .logo-screen img {
+      width: 220px;
+      opacity: 0;
+      transform: scale(0.9);
+      animation: logoIn 2s ease forwards;
+    }
+
+    @keyframes logoIn {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* ================= ヘッダー ================= */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 24px 40px;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      transition: opacity .8s ease;
+    }
+
+    body.lock header {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-text {
+      font-family: "Source Code Variable", monospace;
+      font-size: 18px;
+      letter-spacing: 0.14em;
+      color: #111;
+      text-decoration: none;
+    }
+
+    #menuBtn {
+      background: none;
+      border: none;
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      transition: opacity .3s ease;
+    }
+
+    #menuBtn:hover {
+      opacity: 0.6;
+    }
+
+    /* ================= サイドメニュー ================= */
+    #sideMenu {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 280px;
+      height: 100vh;
+      padding: 120px 40px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      transform: translateX(100%);
+      transition: 0.8s cubic-bezier(.2, .8, .2, 1);
+      z-index: 90;
+    }
+
+    #sideMenu.open {
+      transform: translateX(0);
+    }
+
+    #sideMenu a {
+      text-decoration: none;
+      color: #111;
+      font-size: 17px;
+      letter-spacing: 0.12em;
+      transition: opacity .3s ease;
+    }
+
+    #sideMenu a:hover {
+      opacity: 0.5;
+    }
+
+    /* ================= ヒーロー ================= */
+    .hero {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-left: 10vw;
+    }
+
+    .hero h1 {
+      font-size: 64px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    /* ================= 商品ビジュアル ================= */
+    .product-visual {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10%;
+    }
+
+    .product-image {
+      width: 60%;
+      max-width: 640px;
+      height: 400px;
+      margin: 0 auto;
+    }
+
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.08);
+      transform: translateY(120px) scale(0.95);
+      opacity: 0;
+      transition: 1.4s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .product-image.show img {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* ================= 商品概要 ================= */
+    .product-info {
+      min-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10%;
+    }
+
+    .info-inner {
+      max-width: 700px;
+    }
+
+    .product-info h2 {
+      font-size: 38px;
+      margin-bottom: 50px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    .anim {
+      opacity: 0;
+      transform: translateX(-100px);
+      transition: 1.2s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .anim.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    @media(max-width:768px) {
+      .hero h1 {
+        font-size: 42px;
+      }
+
+      .product-image {
+        width: 85%;
+        height: 280px;
+      }
+
+      .wave-container {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body class="lock">
+
+  <!-- 🌊 右ウェーブ -->
+  <div class="wave-container">
+    <svg viewBox="0 0 200 2300" preserveAspectRatio="none">
+      <path id="wavePath" d="M100 0 
+         C190 120 20 260 110 380
+         C170 480 60 620 120 740
+         C200 860 10 1000 100 1120
+         C160 1240 40 1380 130 1500
+         C210 1640 30 1780 100 1920
+         C150 2040 70 2180 100 2300
+         L200 2300 L200 0 Z" fill="#e8eef5" />
+    </svg>
+  </div>
+
+  <!-- ロゴ -->
+  <div class="logo-screen" id="logoScreen">
+    <img src="logo_txt.png" alt="logo">
+  </div>
+
+  <header>
+    <div class="header">
+      <a href="index.html" class="logo-text">Stick Note ID</a>
+      <button id="menuBtn">Menu</button>
+    </div>
+  </header>
+
+  <nav id="sideMenu">
+    <a href="index.html">・Products</a>
+    <a href="well-being.html">・Well-being</a>
+    <a href="function.html">・Function</a>
+    <a href="marketing.html">・Marketing</a>
+    <a href="sales.html">・Sales</a>
+  </nav>
+
+  <div class="hero">
+    <h1>Products</h1>
+  </div>
+
+  <section class="product-visual">
+    <div class="product-image anim">
+      <img src="card.png" alt="Stick Note ID">
+    </div>
+  </section>
+
+  <section class="product-info">
+    <div class="info-inner">
+      <h2 class="anim">Stick Note ID</h2>
+      <p class="anim">
+        価格　　　　　 1000円(税抜)〜<br><br>
+        内容量　　　　 100枚<br><br>
+        素材　　　　　 付箋<br><br>
+        必要なときに使い、役目を終えたら手放せる。<br>
+        シンプルで、静かな存在感を持つプロダクトです。
+      </p>
+    </div>
+  </section>
+
+  <script>
+
+    /* 🌊 波スクロール */
+    const wave = document.getElementById("wavePath");
+
+    window.addEventListener("scroll", () => {
+      if (document.body.classList.contains("lock")) return;
+      const scroll = window.scrollY;
+      const maxScroll = document.body.scrollHeight - window.innerHeight;
+      let ratio = scroll / maxScroll;
+      let move = ratio * 900;
+      wave.style.transform = `translateY(-${move}px)`;
+    });
+
+    /* ロゴ制御 */
+    const body = document.body;
+    const logoScreen = document.getElementById("logoScreen");
+
+    setTimeout(() => {
+      logoScreen.classList.add("hide");
+    }, 4000);
+
+    setTimeout(() => {
+      body.classList.remove("lock");
+      logoScreen.remove();
+    }, 5200);
+
+    /* スクロールアニメ */
+    const targets = document.querySelectorAll(".anim");
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("show");
+        }
+      });
+    }, { threshold: 0.25 });
+
+    targets.forEach(t => observer.observe(t));
+
+    /* メニュー */
+    const menuBtn = document.getElementById("menuBtn");
+    const sideMenu = document.getElementById("sideMenu");
+
+    menuBtn.addEventListener("click", () => {
+      sideMenu.classList.toggle("open");
+    });
+
+  </script>
+
+</body>
+
+</html>
